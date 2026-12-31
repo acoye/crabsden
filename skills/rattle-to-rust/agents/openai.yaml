@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crabsden · Rattle to Rust"
+  short_description: "Translate Rattle projects into stable Rust"
+  default_prompt: "Use $rattle-to-rust with Crabsden to translate a Rattle target, follow local dependencies when present, check its Rust build and report which formal evidence survives."

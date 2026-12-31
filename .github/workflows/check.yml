@@ -1,0 +1,64 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo +stable fmt --all -- --check
+      - name: Check runtime adapters and populate the offline dependency cache
+        run: |
+          for manifest in runtime/*/Cargo.toml runtime/unix/*/Cargo.toml; do
+            cargo +stable fmt --manifest-path "$manifest" --all -- --check
+            cargo +stable clippy --locked --manifest-path "$manifest" --all-features --all-targets -- -D warnings
+            cargo +stable test --locked --manifest-path "$manifest" --all-features --all-targets
+          done
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked --all-targets
+      - name: Compare generated Rust adapters with locked dependencies
+        run: >-
+          cargo +stable test --locked --offline --test compression_host
+          --test foreign_json_parser --test foreign_filesystem --test png_host
+          --test json_owned --test zip_host -- --ignored
+      - run: cargo +stable test --locked --doc
+      - run: cargo +stable build --release --locked
+      - run: rustup toolchain install 1.88.0 --profile minimal
+      - run: cargo +1.88.0 check --locked --all-targets
+
+  macos:
+    # Other forges may have no macOS runner and would queue this job forever.
+    if: github.server_url == 'https://github.com'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - name: Test runtime adapters and populate the offline dependency cache
+        run: |
+          for manifest in runtime/*/Cargo.toml runtime/unix/*/Cargo.toml; do
+            cargo +stable test --locked --manifest-path "$manifest" --all-features --all-targets
+          done
+      - run: cargo +stable test --locked --all-targets
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable install --locked cargo-audit
+      - name: Check every published lockfile for known vulnerabilities
+        run: |
+          status=0
+          while IFS= read -r lock; do
+            echo "$lock"
+            cargo audit --file "$lock" || status=1
+          done < <(git ls-files "Cargo.lock" "*/Cargo.lock")
+          exit "$status"

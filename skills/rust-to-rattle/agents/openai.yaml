@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crabsden · Rust to Rattle"
+  short_description: "Migrate Rust projects and check Rattle proofs"
+  default_prompt: "Use $rust-to-rattle with Crabsden to migrate the selected code, review its local dependencies or Anneal contract and report source preservation and Rattle verification separately."

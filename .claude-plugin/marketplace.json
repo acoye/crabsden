@@ -1,0 +1,16 @@
+{
+  "name": "crabsden",
+  "owner": {
+    "name": "Crabsden contributors"
+  },
+  "metadata": {
+    "description": "Translate code between Rust and Rattle with the Crabsden CLI, and review what was erased, adapted or left unproved."
+  },
+  "plugins": [
+    {
+      "name": "crabsden",
+      "source": "./",
+      "description": "Translate code between Rust and Rattle with the Crabsden CLI, and review what was erased, adapted or left unproved."
+    }
+  ]
+}

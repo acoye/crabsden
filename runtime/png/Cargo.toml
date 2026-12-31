@@ -1,0 +1,12 @@
+[package]
+name = "crabsden_png"
+version = "0.1.0"
+edition = "2024"
+publish = false
+rust-version = "1.88"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+png = "=0.18.1"

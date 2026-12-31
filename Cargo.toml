@@ -1,0 +1,52 @@
+[package]
+name = "crabsden"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Syntax-aware migration between Rust and Rattle with explicit proof obligations"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["rattle", "verification", "proof", "translation", "migration"]
+categories = ["command-line-utilities", "development-tools"]
+publish = false
+exclude = ["target", ".github"]
+
+[[example]]
+name = "migrate"
+path = "scripts/migrate.rs"
+
+[[example]]
+name = "check-rattle"
+path = "scripts/check-rattle.rs"
+
+[[example]]
+name = "check-runner"
+path = "scripts/check-runner.rs"
+
+[[example]]
+name = "check-anneal"
+path = "scripts/check-anneal.rs"
+
+[dependencies]
+lexopt = "0.3.2"
+prettyplease = "0.2"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+syn = { version = "2", features = ["full", "visit", "visit-mut", "extra-traits"] }
+tempfile = "3"
+toml = { version = "0.8.23", default-features = false, features = ["parse"] }
+unicode-ident = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }
+
+# Cache the same locked Unix support crates that the offline projection
+# checker needs, including when installing the CLI from a clean checkout.
+[target.'cfg(unix)'.dependencies]
+crabsden_unix = { path = "runtime/unix" }

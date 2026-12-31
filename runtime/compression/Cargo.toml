@@ -1,0 +1,12 @@
+[package]
+name = "crabsden_streams"
+version = "0.1.0"
+edition = "2024"
+publish = false
+rust-version = "1.88"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+flate2 = "=1.1.10"

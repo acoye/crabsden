@@ -1,0 +1,9 @@
+[workspace]
+members = ["reader", "scale", "value"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+
+[workspace.dependencies]
+byte-value = { path = "value" }
